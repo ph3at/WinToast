@@ -137,6 +137,9 @@ namespace WinToastLib {
         void setAudioPath(_In_ std::wstring const& audioPath);
         void setAudioOption(_In_ WinToastTemplate::AudioOption audioOption);
         void setDuration(_In_ Duration duration);
+        // Windows replaces a toast with the same app ID, tag and group. Empty values leave the properties unset.
+        void setTag(_In_ std::wstring const& tag);
+        void setGroup(_In_ std::wstring const& group);
         void setExpiration(_In_ INT64 millisecondsFromNow);
         void setScenario(_In_ Scenario scenario);
         void addAction(_In_ std::wstring const& label);
@@ -154,6 +157,8 @@ namespace WinToastLib {
         std::wstring const& audioPath() const;
         std::wstring const& attributionText() const;
         std::wstring const& scenario() const;
+        std::wstring const& tag() const;
+        std::wstring const& group() const;
         INT64 expiration() const;
         WinToastTemplateType type() const;
         WinToastTemplate::AudioOption audioOption() const;
@@ -174,6 +179,8 @@ namespace WinToastLib {
         std::wstring _audioPath{};
         std::wstring _attributionText{};
         std::wstring _scenario{L"Default"};
+        std::wstring _tag{};
+        std::wstring _group{};
         INT64 _expiration{0};
         AudioOption _audioOption{WinToastTemplate::AudioOption::Default};
         WinToastTemplateType _type{WinToastTemplateType::Text01};

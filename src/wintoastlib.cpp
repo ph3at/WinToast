@@ -841,6 +841,19 @@ INT64 WinToast::showToast(_In_ WinToastTemplate const& toast, _In_ IWinToastHand
                         if (SUCCEEDED(hr)) {
                             ComPtr<IToastNotification> notification;
                             hr = notificationFactory->CreateToastNotification(xmlDocument.Get(), &notification);
+                            if (SUCCEEDED(hr) && (!toast.tag().empty() || !toast.group().empty())) {
+                                ComPtr<IToastNotification2> notification2;
+                                hr = notification.As(&notification2);
+                                if (SUCCEEDED(hr) && !toast.tag().empty()) {
+                                    hr = notification2->put_Tag(WinToastStringWrapper(toast.tag()).Get());
+                                }
+                                if (SUCCEEDED(hr) && !toast.group().empty()) {
+                                    hr = notification2->put_Group(WinToastStringWrapper(toast.group()).Get());
+                                }
+                                if (FAILED(hr)) {
+                                    setError(error, hr == E_NOINTERFACE ? WinToastError::SystemNotSupported : WinToastError::InvalidParameters);
+                                }
+                            }
                             if (SUCCEEDED(hr)) {
                                 INT64 expiration = 0, relativeExpiration = toast.expiration();
                                 if (relativeExpiration > 0) {
@@ -1430,6 +1443,14 @@ void WinToastTemplate::setDuration(_In_ Duration duration) {
     _duration = duration;
 }
 
+void WinToastTemplate::setTag(_In_ std::wstring const& tag) {
+    _tag = tag;
+}
+
+void WinToastTemplate::setGroup(_In_ std::wstring const& group) {
+    _group = group;
+}
+
 void WinToastTemplate::setExpiration(_In_ INT64 millisecondsFromNow) {
     _expiration = millisecondsFromNow;
 }
@@ -1512,6 +1533,14 @@ std::wstring const& WinToastTemplate::attributionText() const {
 
 std::wstring const& WinToastLib::WinToastTemplate::scenario() const {
     return _scenario;
+}
+
+std::wstring const& WinToastTemplate::tag() const {
+    return _tag;
+}
+
+std::wstring const& WinToastTemplate::group() const {
+    return _group;
 }
 
 INT64 WinToastTemplate::expiration() const {
